@@ -81,3 +81,13 @@ For deployments in AWS or Azure, you can use managed load balancers:
 
 Inside the OpenClaw dashboard settings, ensure your Ollama Host is set to:
 `http://127.0.0.1:11434` (for local communication) or the authenticated proxy URL.
+
+## Advanced Agentic Tools
+
+For power users, this repository also supports the setup of advanced autonomous agents:
+
+- **Claude Code:** Anthropic's autonomous coding CLI.
+- **OpenAI Codex:** Local-first coding agent for rapid execution.
+- **Hermes Agent:** Persistent orchestration layer with memory and skills.
+
+See [test-workspace/README.md](test-workspace/README.md) for a guide on using these tools in tandem with the Secure AI Suite.
