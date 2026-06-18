@@ -12,6 +12,13 @@ if [[ "$MY_PASSWORD" == "YourSuperSecurePassword123" ]]; then
     exit 1
 fi
 
+# Check for OpenClaw CLI
+if ! command -v openclaw &> /dev/null; then
+    echo "ERROR: 'openclaw' command not found."
+    echo "Please install OpenClaw before running this deployment script."
+    exit 1
+fi
+
 # Multi-Agent Configuration
 RESEARCHER_MODEL="deepseek-coder"
 WRITER_MODEL="llama3.1"
@@ -50,10 +57,35 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
+    # Authentication
+    auth_basic "Restricted AI Access";
+    auth_basic_user_file /etc/nginx/.htpasswd;
+
+    # Proxy for OpenClaw (Dashboard)
     location / {
-        # Authentication
-        auth_basic "Restricted AI Access";
-        auth_basic_user_file /etc/nginx/.htpasswd;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 3600s;
+    }
+
+    # Proxy for Ollama API
+    location /ollama/ {
+        proxy_pass http://127.0.0.1:11434/;
+        proxy_set_header Origin "";
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+
+        # Streaming settings
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
 
         # CORS Headers for OpenClaw
         add_header 'Access-Control-Allow-Origin' '*' always;
@@ -69,20 +101,6 @@ server {
             add_header 'Content-Type' text/plain;
             return 204;
         }
-
-        # Proxy to Ollama
-        proxy_pass http://127.0.0.1:11434;
-        proxy_set_header Origin "";
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto \$scheme;
-
-        # Streaming settings
-        proxy_http_version 1.1;
-        proxy_set_header Connection "";
-        proxy_buffering off;
-        proxy_read_timeout 600s;
     }
 }
 EOF
@@ -205,7 +223,9 @@ openclaw agents list --bindings
 
 echo "-------------------------------------------------------"
 echo "SETUP COMPLETE"
-echo "Access at: http://$DOMAIN_OR_IP"
+echo "Access OpenClaw Dashboard at: http://$DOMAIN_OR_IP"
+echo "Access Ollama API at: http://$DOMAIN_OR_IP/ollama/"
+echo ""
 echo "In OpenClaw settings, set the OLLAMA_HOST to:"
-echo "http://$MY_USER:$MY_PASSWORD@$DOMAIN_OR_IP"
+echo "http://$MY_USER:$MY_PASSWORD@$DOMAIN_OR_IP/ollama/"
 echo "-------------------------------------------------------"

@@ -3,7 +3,12 @@
 # --- CONFIGURATION ---
 MY_USER="admin"
 MY_PASSWORD="YourSecretPassword" # CHANGE THIS BEFORE RUNNING
-MY_IP=$(hostname -I | awk '{print $1}')
+# Attempt to get the primary local IP address
+MY_IP=$(ip route get 1 2>/dev/null | awk '{print $7; exit}')
+# Fallback if ip route fails
+if [[ -z "$MY_IP" ]]; then
+    MY_IP=$(hostname -I | awk '{print $1}')
+fi
 
 # Security Check: Prevent execution with default password
 if [[ "$MY_PASSWORD" == "YourSecretPassword" ]]; then
