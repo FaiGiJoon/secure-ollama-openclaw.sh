@@ -6,9 +6,11 @@ This repository contains deployment scripts and reverse proxy configurations des
 
 - **Localhost Binding:** Automatically configures Ollama to bind to `127.0.0.1`, making the API invisible to untrusted networks and preventing direct access on port `11434`.
 - **Reverse Proxy:** Acts as a gatekeeper for both the Ollama API and the OpenClaw Dashboard, consolidating them into a single secure entry point.
-- **Basic Auth:** Enforces a username and password requirement before any data is exchanged with the backend services.
+- **Basic Auth with Safeguards:** Enforces username and password requirements before any backend data exchange. Setup scripts include security guards that abort if default/placeholder credentials are left unchanged.
+- **Hardened Security Headers:** Applies robust standard headers (`X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: strict-origin-when-cross-origin`) across all reverse proxy configurations to prevent clickjacking, MIME-sniffing, and credential leaks.
+- **Origin Stripping & Zero-Wildcard CORS:** Replaces insecure wildcard CORS policies (`OLLAMA_ORIGINS=*`) by stripping the incoming `Origin` header before proxying to Ollama, ensuring the proxy serves as the sole, authenticated ingress.
+- **Principle of Least Privilege:** Restricts multi-agent shared workspaces (e.g., `/tmp/openclaw-shared`) to secure `750` permissions rather than permissive `777` structures.
 - **Stream Optimization:** Disables proxy buffering and adjusts timeouts to ensure AI responses stream word-by-word without latency or interruptions.
-- **CORS Handling:** Pre-configured headers to allow the OpenClaw frontend to communicate seamlessly with the Ollama backend.
 
 ## Supported Proxies
 
