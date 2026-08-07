@@ -49,6 +49,9 @@ server {
     listen 80;
     server_name $DOMAIN_OR_IP;
 
+    # Minimize server information disclosure
+    server_tokens off;
+
     # Allow large requests (needed if you upload files/images to OpenClaw)
     client_max_body_size 100M;
 
